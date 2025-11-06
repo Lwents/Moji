@@ -25,15 +25,15 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-    avartarUrl: {
+    avatarUrl: {
       type: String,
     },
     avatarId: {
-      tyoe: String,
+      type: String,
     },
     bio: {
       type: String,
-      maxlengthL: 500,
+      maxlength: 500,
     },
     phone: {
       type: String,

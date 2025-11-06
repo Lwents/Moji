@@ -6,8 +6,9 @@ import { Label } from "../ui/label";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useAuthStore } from "@/stores/useAuthStore";
 import { useNavigate } from "react-router";
+import { Link } from "react-router";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 const signUpSchema = z.object({
   firstname: z.string().min(1, "Tên bắt buộc phải có"),
@@ -51,7 +52,7 @@ export function SignupForm({
                 <a href="/" className="mx-auto block w-fit text-center">
                   <img src="/logo.svg" alt="logo" />
                 </a>
-                <h1 className="text-2xl font-bold ">Tạo tài khoản Moji</h1>
+                <h1 className="text-2xl font-bold ">Tạo tài khoản Lwent</h1>
                 <p className="text-muted-foreground text-balance">
                   Chào mừng bạn! Hãy đăng ký để bắt đầu!
                 </p>
@@ -93,8 +94,8 @@ export function SignupForm({
                 </label>
                 <Input
                   type="text"
-                  id="firstname"
-                  placeholder="moji"
+                  id="username"
+                  placeholder="lwent"
                   {...register("username")}
                 />
                 {errors.username && (
@@ -143,9 +144,9 @@ export function SignupForm({
 
               <div className="text-center text-sm">
                 Đã có tài khoản?{" "}
-                <a href="/signin" className="underline underline-offset-4">
+                <Link to="/signin" className="underline underline-offset-4">
                   Đăng nhập
-                </a>
+                </Link>
               </div>
             </div>
           </form>

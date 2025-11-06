@@ -3,26 +3,30 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router";
 
 const ProtectedRoute = () => {
-  const { accessToken, user, loading, refresh, fetchMe } = useAuthStore();
+  const { accessToken, loading, refresh, fetchMe } = useAuthStore();
   const [starting, setStarting] = useState(true);
-  const init = async () => {
-    if (!accessToken) {
-      await refresh();
-    }
-    if (accessToken && !user) {
-      await fetchMe();
-    }
-
-    setStarting(false);
-  };
-
   useEffect(() => {
+    const init = async () => {
+      try {
+        if (!accessToken) {
+          await refresh();
+        }
+
+        const latestState = useAuthStore.getState();
+        if (latestState.accessToken && !latestState.user) {
+          await fetchMe();
+        }
+      } finally {
+        setStarting(false);
+      }
+    };
+
     init();
-  }, []);
+  }, [accessToken, fetchMe, refresh]);
 
   if (starting || loading) {
     return (
-      <div className=" flex h-screen items-center jusstify-center">
+      <div className="flex h-screen items-center justify-center">
         Đang tải trang...
       </div>
     );

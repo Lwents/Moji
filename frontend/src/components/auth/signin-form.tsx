@@ -6,8 +6,9 @@ import { Label } from "../ui/label";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useAuthStore } from "@/stores/useAuthStore";
 import { useNavigate } from "react-router";
+import { Link } from "react-router";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 const signInSchema = z.object({
   username: z.string().min(3, "Tên đăng nhập phải có ít nhất 3 kí tự"),
@@ -48,7 +49,7 @@ const navigate = useNavigate();
                 </a>
                 <h1 className="text-2xl font-bold ">Chào mừng quay lại</h1>
                 <p className="text-muted-foreground text-balance">
-                  Đăng nhập vào tài khoản Moji của bạn
+                  Đăng nhập vào tài khoản Lwent của bạn
                 </p>
               </div>
 
@@ -59,8 +60,8 @@ const navigate = useNavigate();
                 </label>
                 <Input
                   type="text"
-                  id="firstname"
-                  placeholder="moji"
+                  id="username"
+                  placeholder="lwent"
                   {...register("username")}
                 />
                 {errors.username && (
@@ -92,10 +93,10 @@ const navigate = useNavigate();
               </Button>
 
               <div className="text-center text-sm">
-                Đã có tài khoản?{" "}
-                <a href="/signin" className="underline underline-offset-4">
+                Chưa có tài khoản?{" "}
+                <Link to="/signup" className="underline underline-offset-4">
                   Đăng ký
-                </a>
+                </Link>
               </div>
             </div>
           </form>

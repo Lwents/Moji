@@ -1,7 +1,22 @@
-import { create } from "zustand";
-import { toast } from "sonner";
-import { authService } from "@/service/authService";
 import type { AuthState } from "@/types/store";
+import { disconnectSocket } from "@/lib/socket";
+import { toast } from "sonner";
+import { create } from "zustand";
+import { authService } from "@/service/authService";
+
+const getErrorMessage = (
+  error: unknown,
+  fallback: string
+): string => {
+  if (typeof error === "object" && error !== null) {
+    const maybeResponse = (error as any).response;
+    const message = maybeResponse?.data?.message;
+    if (typeof message === "string" && message.trim() !== "") {
+      return message;
+    }
+  }
+  return fallback;
+};
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: null,
@@ -13,18 +28,30 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   // bổ sung: để axios interceptor có thể gọi
 
-  clearState: () => set({ accessToken: null, user: null, loading: false }),
+  clearState: () => {
+    disconnectSocket();
+    set({ accessToken: null, user: null, loading: false });
+  },
 
   signUp: async (username, password, email, firstName, lastName) => {
     set({ loading: true });
     try {
-      await authService.signUp(username, password, email, firstName, lastName);
-      toast.success(
-        "Đăng ký thành công! Bạn được chuyển sang trang đăng nhập."
+      const res = await authService.signUp(
+        username,
+        password,
+        email,
+        firstName,
+        lastName
       );
+      const message =
+        (res as any)?.message ??
+        "Đăng ký thành công! Bạn được chuyển sang trang đăng nhập.";
+      toast.success(message);
     } catch (error) {
       console.error(error);
-      toast.error("Đăng ký không thành công");
+      toast.error(
+        getErrorMessage(error, "Đăng ký không thành công, hãy thử lại.")
+      );
     } finally {
       set({ loading: false });
     }
@@ -34,14 +61,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ loading: true });
     try {
       // service trả { accessToken, ... }
-      const { accessToken } = await authService.signIn(username, password);
+      const res = await authService.signIn(username, password);
+      const accessToken = (res as any)?.accessToken;
       if (!accessToken) throw new Error("Không nhận được accessToken");
       get().setAccessToken(accessToken);
       await get().fetchMe();
-      toast.success("Chào mừng bạn quay lại với Moji");
+      const message =
+        (res as any)?.message ?? "Chào mừng bạn quay lại với Lwent";
+      toast.success(message);
     } catch (error) {
       console.error(error);
-      toast.error("Đăng nhập không thành công!");
+      toast.error(
+        getErrorMessage(error, "Đăng nhập không thành công, hãy thử lại.")
+      );
     } finally {
       set({ loading: false });
     }
@@ -55,7 +87,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       toast.success("Đăng xuất thành công");
     } catch (error) {
       console.error(error);
-      toast.error("Lỗi xảy ra khi logout. Hãy thử lại");
+      toast.error(
+        getErrorMessage(error, "Đã xảy ra lỗi khi đăng xuất, hãy thử lại.")
+      );
     } finally {
       set({ loading: false });
     }
@@ -71,7 +105,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const status = error?.response?.status;
       if (status !== 401 && status !== 404) {
         console.error(error);
-        toast.error("Lỗi xảy ra khi lấy dữ liệu người dùng. Hãy thử lại!");
+        toast.error(
+          getErrorMessage(
+            error,
+            "Không thể lấy dữ liệu người dùng, hãy thử lại."
+          )
+        );
       }
       set({
         user: null,
@@ -93,7 +132,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
     } catch (error) {
       console.error(error);
-      toast.error("Phiên đăng nhập đã hết hạn vui lòng đăng nhập lại");
+      const status = (error as any)?.response?.status;
+      if (status && status >= 500) {
+        toast.error(
+          getErrorMessage(
+            error,
+            "Hệ thống gặp sự cố khi gia hạn phiên, vui lòng thử lại."
+          )
+        );
+      } else if (!status || (status !== 401 && status !== 403)) {
+        toast.error(
+          getErrorMessage(
+            error,
+            "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại."
+          )
+        );
+      }
       get().clearState();
     } finally {
       set({ loading: false });

@@ -1,0 +1,45 @@
+version: '3.9'
+services:
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - ./backend/.env
+    ports:
+      - "5001:5001"
+    depends_on:
+      - mongo
+    networks:
+      - lwent-network
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      - VITE_SOCKET_URL=http://localhost:5001
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - lwent-network
+
+  mongo:
+    image: mongo:7
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-example}
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - lwent-network
+
+networks:
+  lwent-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
